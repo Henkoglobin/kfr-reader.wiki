@@ -5,27 +5,27 @@
 - There are 1149 files in a standard Meshes.wd file (taken from the Steam version of TMP)
 - TMP and LS (at least the Steam versions) ship with the same Meshes.wd
 
-Every MSH file has a 4-byte **prefix**
+Every MSH file has a 4-byte **prefix** at address `0x00000000`:
 - [955 files have the prefix `0xFFA1D020`](Earth-2150-MSH-files-with-prefix-0xFFA1D020)
 - [194 files have the prefix `0xFFA1D030`](Earth-2150---MSH-files-with-prefix-0xFFA1D030)
 
 For lack of a better name, we'll call the files with the prefix `0xFFA1D020` 'model files' from now on, while the files with the prefix `0xFFA1D030` will be called 'effect files'.
 
-The four bytes following the prefix seem to be an **index**. It's counting up for some models (LCUFG1.msh has `0x2c`, LCUFG2.msh has `0x2d`, LCUFG3.msh has `0x2e`). All effect files the index `0x01 0x00 0x00 0x00`, while all model files have unique values.
+The four bytes following the prefix seem to be an **index** (from `0x00000004`). It's counting up for some models (LCUFG1.msh has `0x2c` as the first byte of the index, LCUFG2.msh has `0x2d`, LCUFG3.msh has `0x2e`). All effect files have the index `0x01 0x00 0x00 0x00`, while all model files have unique values.
 
-The next 12 bytes are not clear yet; they might still belong to the index (making it a [GUID](https://de.wikipedia.org/wiki/Globally_Unique_Identifier). We'll call them **_unknown_** values for now. 
+The next 12 bytes are not clear yet; they might still belong to the index (possibly making it a [GUID](https://de.wikipedia.org/wiki/Globally_Unique_Identifier)), but it could also be some kind of configuration. We'll call them **_unknown_** values for now (0x00000008). 
 For effect files, there are no two files sharing the same _unknown_ value. For model files, on the other hand, the situation is less clear: Most model files share a couple of values (listed below), but there are also some model files that have unique _unknown_ values.
 
-Known _unknown_ values:
+Known _unknown_ values (for model files):
 - `827bd311 a68300a0 c9df5907` - 623 files
 - `3a62d411 ab0000a0 c96683e9` - 141 files
 - `9ccdd311 aafb00a0 c96683e9` - 93 files
 - `6473d411 ab0000a0 c96683e9` - 26 files
 - (Some other values with 7 or less files each)
 
-Following on, all model files have the sequence `4d455348`, which, when encoded in ANSI, reads "MESH". We call this the **type**. All effect files, on the other hand, have either `c9df5907` (186 files) or `c96683e9` (8 files) at this position. However, effect files have the "MESH" sequence in the following four bytes.
+Following on, all model files have the sequence `4d455348` (at address `0x00000014`), which, when encoded in ANSI, reads "MESH". We call this the **type**. All effect files, on the other hand, have either `c9df5907` (186 files) or `c96683e9` (8 files) at this position. However, effect files have the "MESH" sequence in the following four bytes (starting at `0x00000018`).
 
-The next four bytes are either `0x01000000` for model files or "MESH" (`4d455348`) for effect files. We'll call this the **subtype**.
+The next four bytes (at `0x00000018`) are either `0x01000000` for model files or "MESH" (`4d455348`) for effect files. We'll call this the **subtype**.
 
 The files are in [Little Endian format](https://en.wikipedia.org/wiki/Endianness#Little-endian), which is the native format for Windows. This allows us to use [BitConverter.ToInt32()](https://docs.microsoft.com/en-us/dotnet/api/system.bitconverter.toint32?view=netcore-2.2) to convert bytes to integers.
 
