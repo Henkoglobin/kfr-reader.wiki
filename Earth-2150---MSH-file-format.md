@@ -25,6 +25,8 @@ Known _unknown_ values:
 
 Following on, all model files have the sequence `4d455348`, which, when encoded in ANSI, reads "MESH". We call this the **type**. All effect files, on the other hand, have either `c9df5907` (186 files) or `c96683e9` (8 files) at this position. However, effect files have the "MESH" sequence in the following four bytes.
 
+The next four bytes are either `0x01000000` for model files or "MESH" (`4d455348`) for effect files. We'll call this the **subtype**.
+
 The files are in [Little Endian format](https://en.wikipedia.org/wiki/Endianness#Little-endian), which is the native format for Windows. This allows us to use [BitConverter.ToInt32()](https://docs.microsoft.com/en-us/dotnet/api/system.bitconverter.toint32?view=netcore-2.2) to convert bytes to integers.
 
 The Endianness can be observed when looking for the textures used in a mesh. For example, LCUFG1.msh (the LC Fat Girl c2) specifies the texture `Textures\SIDECOLOR.tex` (found at address 0x0046af of the file). The four bytes immediately before that specify the length of that string: `0x16 0x00 0x00 0x00`, which, in little-endian, is equal to 22 - the length of the string.
